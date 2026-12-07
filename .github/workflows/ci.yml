@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Sintaxe do motor
+        run: python -m compileall -q engine/pp_engine.py
+      - name: Sintaxe do painel
+        run: |
+          node --check cep/PremiumPremiere/js/core.js
+          node --check cep/PremiumPremiere/js/bridge.js
+          node --check cep/PremiumPremiere/js/silence.js
+          node --check cep/PremiumPremiere/js/captions.js
+          node --check cep/PremiumPremiere/js/hub.js
+          node --check cep/PremiumPremiere/jsx/host.jsx
+      - name: Manifesto XML
+        run: python -c "import xml.etree.ElementTree as E; E.parse('cep/PremiumPremiere/CSXS/manifest.xml'); print('manifesto ok')"

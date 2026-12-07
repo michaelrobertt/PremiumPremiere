@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.nappy.premiumpremiere" ExtensionBundleVersion="2.0.0"
+    ExtensionBundleName="PremiumPremiere" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ExtensionList>
+    <Extension Id="com.nappy.premiumpremiere.hub" Version="2.0.0" />
+    <Extension Id="com.nappy.premiumpremiere.silence" Version="2.0.0" />
+    <Extension Id="com.nappy.premiumpremiere.captions" Version="2.0.0" />
+  </ExtensionList>
+  <ExecutionEnvironment>
+    <HostList>
+      <Host Name="PPRO" Version="[22.0,99.9]" />
+    </HostList>
+    <LocaleList>
+      <Locale Code="All" />
+    </LocaleList>
+    <RequiredRuntimeList>
+      <RequiredRuntime Name="CSXS" Version="12.0" />
+    </RequiredRuntimeList>
+  </ExecutionEnvironment>
+  <DispatchInfoList>
+    <Extension Id="com.nappy.premiumpremiere.hub">
+      <DispatchInfo>
+        <Resources>
+          <MainPath>./hub.html</MainPath>
+          <ScriptPath>./jsx/host.jsx</ScriptPath>
+          <CEFCommandLine>
+            <Parameter>--enable-nodejs</Parameter>
+            <Parameter>--mixed-context</Parameter>
+            <Parameter>--allow-file-access</Parameter>
+            <Parameter>--allow-file-access-from-files</Parameter>
+          </CEFCommandLine>
+        </Resources>
+        <Lifecycle>
+          <AutoVisible>true</AutoVisible>
+        </Lifecycle>
+        <UI>
+          <Type>Panel</Type>
+          <Menu>PremiumPremiere — Central</Menu>
+          <Geometry>
+            <Size><Height>640</Height><Width>460</Width></Size>
+            <MinSize><Height>460</Height><Width>340</Width></MinSize>
+            <MaxSize><Height>1600</Height><Width>1200</Width></MaxSize>
+          </Geometry>
+        </UI>
+      </DispatchInfo>
+    </Extension>
+    <Extension Id="com.nappy.premiumpremiere.silence">
+      <DispatchInfo>
+        <Resources>
+          <MainPath>./silence.html</MainPath>
+          <ScriptPath>./jsx/host.jsx</ScriptPath>
+          <CEFCommandLine>
+            <Parameter>--enable-nodejs</Parameter>
+            <Parameter>--mixed-context</Parameter>
+            <Parameter>--allow-file-access</Parameter>
+            <Parameter>--allow-file-access-from-files</Parameter>
+          </CEFCommandLine>
+        </Resources>
+        <Lifecycle>
+          <AutoVisible>true</AutoVisible>
+        </Lifecycle>
+        <UI>
+          <Type>Panel</Type>
+          <Menu>PremiumPremiere — Silence Remover</Menu>
+          <Geometry>
+            <Size><Height>800</Height><Width>400</Width></Size>
+            <MinSize><Height>560</Height><Width>330</Width></MinSize>
+            <MaxSize><Height>2200</Height><Width>1000</Width></MaxSize>
+          </Geometry>
+        </UI>
+      </DispatchInfo>
+    </Extension>
+    <Extension Id="com.nappy.premiumpremiere.captions">
+      <DispatchInfo>
+        <Resources>
+          <MainPath>./captions.html</MainPath>
+          <ScriptPath>./jsx/host.jsx</ScriptPath>
+          <CEFCommandLine>
+            <Parameter>--enable-nodejs</Parameter>
+            <Parameter>--mixed-context</Parameter>
+            <Parameter>--allow-file-access</Parameter>
+            <Parameter>--allow-file-access-from-files</Parameter>
+          </CEFCommandLine>
+        </Resources>
+        <Lifecycle>
+          <AutoVisible>true</AutoVisible>
+        </Lifecycle>
+        <UI>
+          <Type>Panel</Type>
+          <Menu>PremiumPremiere — Legendas IA</Menu>
+          <Geometry>
+            <Size><Height>800</Height><Width>420</Width></Size>
+            <MinSize><Height>560</Height><Width>340</Width></MinSize>
+            <MaxSize><Height>2200</Height><Width>1000</Width></MaxSize>
+          </Geometry>
+        </UI>
+      </DispatchInfo>
+    </Extension>
+  </DispatchInfoList>
+</ExtensionManifest>

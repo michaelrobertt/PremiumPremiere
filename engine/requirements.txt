@@ -1,0 +1,8 @@
+faster-whisper==1.2.1
+ctranslate2==4.9.2
+av==19.0.2
+numpy==2.5.5
+
+# GPU opcional (CUDA 12) — o motor cai para CPU sozinho se faltar.
+nvidia-cublas-cu12>=12.4
+nvidia-cudnn-cu12>=9.1

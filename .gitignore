@@ -1,0 +1,19 @@
+# Ambiente local do motor
+engine/.venv/
+engine/cache/
+__pycache__/
+*.pyc
+
+# Artefatos de build
+dist/
+*.ccx
+*.zip
+
+# Capturas temporárias de desenvolvimento
+shots/
+tools/_*.txt
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

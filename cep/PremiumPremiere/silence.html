@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>PremiumPremiere — Silence Remover</title>
+<link rel="stylesheet" href="css/premium.css">
+<style>
+  .rowGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .paramHead { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 2px; }
+  .paramHead output { font-family: var(--font-mono); font-size: 11.5px; color: var(--gold-light); }
+  .sliderWrap { padding: 2px 0 8px; }
+  .calibBox { display: flex; align-items: center; gap: 10px; }
+  .calibBox .grow { flex: 1; min-width: 0; }
+  .calibMetric { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3); padding: 2px 0; }
+  .calibMetric b { color: var(--text-2); font-weight: 500; font-family: var(--font-mono); }
+  .actionBar { position: sticky; bottom: 0; z-index: 15; margin-top: 10px; padding: 16px 0 12px;
+    background: linear-gradient(180deg, rgba(11,11,13,0), #0B0B0D 34%); }
+  .seqName { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .seqMeta { font-size: 10.5px; color: var(--text-3); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h2l2-5 3 12 3-16 3 13 2-4h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-caption" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 11.5h3.2M13.8 11.5H17M7 15.5h4.5M14.5 15.5H17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M5.8 5.8l1.6 1.6M16.6 16.6l1.6 1.6M18.2 5.8l-1.6 1.6M7.4 16.6l-1.6 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="16.8" r=".95" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4L19 12 7 4.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3.5V8h-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12.2l2.2 2.2L15.4 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 3.2v3.3M14 3.2v3.3M10 17.5v3.3M14 17.5v3.3M3.2 10h3.3M3.2 14h3.3M17.5 10h3.3M17.5 14h3.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.8l1.9 5.6 5.6 1.9-5.6 1.9L12 17.8l-1.9-5.6L4.5 10.3l5.6-1.9L12 2.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brandMark"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="ppG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2D675"/><stop offset="0.55" stop-color="#D4AF37"/><stop offset="1" stop-color="#8C6B22"/></linearGradient></defs><path d="M16 2.6l3.1 5.5 6.3.9-4.6 4.4 1.1 6.3L16 16.9l-5.9 2.8 1.1-6.3-4.6-4.4 6.3-.9L16 2.6Z" fill="url(#ppG)" opacity=".92"/><path d="M6.5 25.5h19" stroke="url(#ppG)" stroke-width="2.1" stroke-linecap="round"/><path d="M10 21.2h12" stroke="url(#ppG)" stroke-width="1.6" stroke-linecap="round" opacity=".6"/></svg></span>
+      <span class="brandText">
+        <span class="brandName">Silence <em>Remover</em></span>
+        <span class="brandSub">PremiumPremiere</span>
+      </span>
+    </div>
+    <div class="topActions">
+      <button class="iconBtn" id="helpBtn" aria-label="Ajuda" title="Ajuda"><svg><use href="#i-help"/></svg></button>
+      <button class="iconBtn" id="settingsBtn" aria-label="Configurações" title="Configurações"><svg><use href="#i-gear"/></svg></button>
+    </div>
+  </header>
+
+  <main class="content">
+    <div class="banner error hidden" id="errBanner"><svg><use href="#i-shield"/></svg><div id="errText"></div></div>
+
+    <section class="card">
+      <div class="cardTitle"><span>Sequência</span><button class="iconBtn" id="refreshBtn" aria-label="Atualizar sequência"><svg><use href="#i-refresh"/></svg></button></div>
+      <div class="seqName" id="seqName">—</div>
+      <div class="seqMeta" id="seqMeta">Lendo o projeto…</div>
+    </section>
+
+    <section class="card">
+      <div class="cardTitle"><span>Faixa de áudio</span><span class="pill" id="trackPill">A3</span></div>
+      <label class="sr" for="audioTrack">Faixa de áudio analisada</label>
+      <select id="audioTrack"></select>
+      <div class="switch" style="margin-top:6px">
+        <span class="switchText">
+          <b>Modo seguro</b>
+          <span>Duplica o áudio original em faixa própria antes de cortar.</span>
+        </span>
+        <input type="checkbox" id="safeMode" checked>
+        <label class="track" for="safeMode" aria-label="Modo seguro"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cardTitle"><span>Comportamento</span></div>
+      <div class="segmented" role="group" aria-label="Modo de análise">
+        <button id="modeGeneral" aria-pressed="true"><svg><use href="#i-wave"/></svg>Narração</button>
+        <button id="modeLeague" aria-pressed="false"><svg><use href="#i-spark"/></svg>League of Legends</button>
+      </div>
+      <div class="banner info" style="margin-top:10px" id="modeHint">
+        <svg><use href="#i-shield"/></svg>
+        <div>Só o silêncio real é cortado: qualquer som acima do limiar interrompe o corte.</div>
+      </div>
+    </section>
+
+    <section class="card" id="calibCard">
+      <div class="cardTitle"><span>Perfil</span><b id="calibTag">Padrão</b></div>
+      <div class="calibBox">
+        <div class="grow">
+          <div style="font-size:12px;font-weight:600" id="calibName">Padrão Nappy — A3</div>
+          <div style="font-size:10.5px;color:var(--text-3)" id="calibSub">Baseado no áudio real da faixa A3</div>
+        </div>
+        <button class="btn" id="calibrateBtn"><svg><use href="#i-cpu"/></svg>Calibrar</button>
+      </div>
+      <div id="calibMetrics" class="hidden" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card">
+      <div class="cardTitle"><span>Parâmetros</span><button class="btn ghost" id="resetBtn" style="min-height:24px;padding:0 8px;font-size:10.5px"><svg style="width:12px;height:12px"><use href="#i-refresh"/></svg>Restaurar</button></div>
+      <div class="paramHead"><label class="fieldLabel" for="threshold">Limiar de silêncio</label><output id="thresholdOut">−40 dB</output></div>
+      <div class="sliderWrap"><input type="range" id="threshold" min="-60" max="-10" step="1" value="-40"></div>
+
+      <div class="paramHead"><label class="fieldLabel" for="minSilence">Silêncio mínimo</label><output id="minSilenceOut">0,6 s</output></div>
+      <div class="sliderWrap"><input type="range" id="minSilence" min="0.2" max="3" step="0.05" value="0.6"></div>
+
+      <div class="rowGrid">
+        <div>
+          <div class="paramHead"><label class="fieldLabel" for="padding">Padding</label><output id="paddingOut">150 ms</output></div>
+          <div class="sliderWrap"><input type="range" id="padding" min="0" max="600" step="10" value="150"></div>
+        </div>
+        <div>
+          <div class="paramHead"><label class="fieldLabel" for="sens">Sensibilidade</label><output id="sensOut">5</output></div>
+          <div class="sliderWrap"><input type="range" id="sens" min="1" max="10" step="1" value="5"></div>
+        </div>
+      </div>
+
+      <div class="rowGrid">
+        <div>
+          <div class="paramHead"><label class="fieldLabel" for="merge">Unir pausas</label><output id="mergeOut">200 ms</output></div>
+          <div class="sliderWrap"><input type="range" id="merge" min="0" max="800" step="20" value="200"></div>
+        </div>
+        <div>
+          <div class="paramHead"><label class="fieldLabel" for="minKeep">Manter som</label><output id="minKeepOut">300 ms</output></div>
+          <div class="sliderWrap"><input type="range" id="minKeep" min="0" max="1200" step="20" value="300"></div>
+        </div>
+      </div>
+
+      <div class="switch">
+        <span class="switchText"><b>Incluir espaços vazios</b><span>Trechos sem nenhum clipe na faixa.</span></span>
+        <input type="checkbox" id="includeGaps" checked>
+        <label class="track" for="includeGaps" aria-label="Incluir espaços vazios"></label>
+      </div>
+      <div class="switch">
+        <span class="switchText"><b>Backup automático</b><span>Cópia da sequência antes de aplicar.</span></span>
+        <input type="checkbox" id="backupOn" checked>
+        <label class="track" for="backupOn" aria-label="Backup automático"></label>
+      </div>
+    </section>
+
+    <section class="card hidden" id="results">
+      <div class="cardTitle"><span>Resultado</span><span class="pill" id="resultPill">—</span></div>
+      <div class="stats">
+        <div class="stat"><b id="statCuts">0</b><span>Cortes</span></div>
+        <div class="stat"><b id="statRemoved">0 s</b><span>Removido</span></div>
+        <div class="stat"><b id="statPercent">0%</b><span>Do total</span></div>
+      </div>
+      <div class="viz" id="viz" style="margin-top:10px"></div>
+      <div class="list" id="rangeList" style="margin-top:10px"></div>
+      <div class="banner warn hidden" id="flagList" style="margin-top:8px"></div>
+      <button class="btn primary wide" id="applyBtn" style="margin-top:10px;min-height:38px"><svg><use href="#i-check"/></svg>Aplicar cortes na timeline</button>
+    </section>
+
+    <section class="card hidden" id="undoRow">
+      <div class="cardTitle"><span>Última operação</span></div>
+      <div style="font-size:11.5px;color:var(--text-2)" id="undoText">—</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn" id="undoBtn" style="flex:1"><svg><use href="#i-refresh"/></svg>Desfazer no Premiere</button>
+      </div>
+    </section>
+
+    <section class="card tight">
+      <div class="cardTitle"><span>Registro</span><button class="iconBtn" id="clearLog" aria-label="Limpar registro"><svg><use href="#i-x"/></svg></button></div>
+      <div class="log" id="logBox"></div>
+    </section>
+    <div class="actionBar">
+      <button class="btn primary wide" id="analyzeBtn" style="min-height:40px"><svg><use href="#i-wave"/></svg>Analisar áudio da faixa</button>
+      <div id="progressWrap" class="hidden" style="margin-top:8px">
+        <div class="progressRow"><span id="progressText">Analisando…</span><span id="progressPct">0%</span></div>
+        <div class="progress"><i id="progressBar"></i></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="modalBack" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal">
+    <div class="modalHead">
+      <div><div class="modalTitle" id="helpTitle">Silence Remover</div><div class="modalSub">Corta pausas, preserva a fala</div></div>
+      <button class="iconBtn" data-close="helpModal" aria-label="Fechar"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div style="font-size:11.5px;color:var(--text-2);line-height:1.6">
+      <p style="margin:0 0 8px"><b style="color:var(--text)">O que é cortado:</b> apenas trechos abaixo do limiar por tempo suficiente. Tosse, respiração, música ou respiro de fala contam como som e interrompem o corte.</p>
+      <p style="margin:0 0 8px"><b style="color:var(--text)">Padding:</b> sobra de silêncio em cada ponta do corte para nunca cortar o começo da palavra.</p>
+      <p style="margin:0 0 8px"><b style="color:var(--text)">Modo League:</b> protege eventos de jogo (abate, torre, objetivo) mesmo sem voz.</p>
+      <p style="margin:0"><b style="color:var(--text)">Calibrar:</b> mede o ruído real da faixa A3 e ajusta os parâmetros sozinho.</p>
+    </div>
+    <div class="modalFoot"><button class="btn primary" data-close="helpModal">Entendi</button></div>
+  </div>
+</div>
+
+<script src="js/CSInterface.js"></script>
+<script src="js/core.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/silence.js"></script>
+</body>
+</html>
