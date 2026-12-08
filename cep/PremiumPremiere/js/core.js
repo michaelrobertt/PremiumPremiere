@@ -276,6 +276,76 @@
     return isFinite(sp) ? Math.min(thr, sp - SPEECH_MARGIN_DB) : thr;
   }
 
+  // Noise floor of the track: 10th percentile of the 20 ms levels, ignoring
+  // digital silence.
+  function noiseFloor(levels) {
+    var a = [];
+    for (var i = 0; i < (levels || []).length; i++) {
+      var v = Number(levels[i]);
+      if (isFinite(v) && v > -95) { a.push(v); }
+    }
+    if (!a.length) { return NaN; }
+    a.sort(function (x, y) { return x - y; });
+    return a[Math.floor(0.10 * (a.length - 1))];
+  }
+
+  // ---------------------------------------------------------- speech guard
+  //
+  // A level meter cannot tell a quiet word from a noisy room: once the room
+  // sits within ~20 dB of the voice, any safe threshold is above the room and
+  // below the weakest syllables at once, which is impossible, so the planner
+  // backs off and cuts nothing. A speech model can (Silero VAD, run by the
+  // engine; it ships inside faster-whisper, which the captions already use).
+  //
+  // With `speech` spans [[start, end], ...] the rule becomes:
+  //   * a slice that overlaps speech is never silence;
+  //   * a slice outside speech is silence unless something loud happens in
+  //     it (its loudest 20 ms window within `belowDb` of the voice and
+  //     `overFloorDb` over the room): game sounds, music stings, laughs.
+  // Measured in eval/real/compare.py on real voices: zero clipped speech, no
+  // music cut, and pauses still found at 10-15 dB SNR, where the level
+  // meter alone finds none.
+  var GUARD = { belowDb: 18, overFloorDb: 8 };
+
+  function speechGuard(recognition, speech, opts) {
+    var o = opts || {};
+    var sp = (speech || []).map(function (r) {
+      return { start: Number(r.start !== undefined ? r.start : r[0]), end: Number(r.end !== undefined ? r.end : r[1]) };
+    }).filter(function (r) { return isFinite(r.start) && isFinite(r.end) && r.end > r.start; })
+      .sort(function (a, b) { return a.start - b.start; });
+    var voice = Number(o.speechDb);
+    var floor = Number(o.floorDb);
+    var below = isFinite(Number(o.belowDb)) ? Number(o.belowDb) : GUARD.belowDb;
+    var over = isFinite(Number(o.overFloorDb)) ? Number(o.overFloorDb) : GUARD.overFloorDb;
+    var loud = Math.max(isFinite(voice) ? voice - below : -Infinity, isFinite(floor) ? floor + over : -Infinity);
+    if (!isFinite(loud)) { loud = -30; }
+    var out = [];
+    var j = 0;
+    for (var i = 0; i < (recognition || []).length; i++) {
+      var r = recognition[i];
+      while (j < sp.length && sp[j].end <= r.start) { j++; }
+      // Talking when speech fills at least half the slice. The model's spans
+      // already carry 60 ms of padding and the planner keeps `padding` more
+      // on each side of a cut, so the edge slice is still protected; counting
+      // a 1 ms touch would throw away up to a slice of pause on each side.
+      var heard = 0;
+      for (var k = j; k < sp.length && sp[k].start < r.end; k++) {
+        heard += Math.min(r.end, sp[k].end) - Math.max(r.start, sp[k].start);
+      }
+      var talking = heard >= 0.5 * (r.end - r.start);
+      var label;
+      if (talking) {
+        label = r.label === 'silencio' ? 'voz / fala' : r.label;
+      } else if (Number(r.peakDb) > loud) {
+        label = r.label === 'silencio' ? 'som' : r.label;
+      } else {
+        label = 'silencio';
+      }
+      out.push({ start: r.start, end: r.end, label: label, rmsDb: r.rmsDb, peakDb: r.peakDb });
+    }
+    return out;
+  }
+
   function classify(slices, opts) {
     var o = opts || {};
     var noiseDb = Number(o.noiseDb);
@@ -544,6 +614,9 @@
     parseSilences: parseSilences,
     buildSlices: buildSlices,
     speechLevel: speechLevel,
+    noiseFloor: noiseFloor,
+    speechGuard: speechGuard,
+    GUARD: GUARD,
     safeThreshold: safeThreshold,
     SPEECH_MARGIN_DB: SPEECH_MARGIN_DB,
     isSilent: isSilent,
