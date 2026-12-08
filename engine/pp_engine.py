@@ -265,7 +265,10 @@ def calibrate(levels: list[float], fps: float, duration: float) -> dict:
     runs = sorted(r for r in runs if r >= 0.3)
     p40 = float(np.percentile(runs, 40)) if runs else 0.6
     p70 = float(np.percentile(runs, 70)) if runs else 0.9
-    min_silence = min(max(round(p40 * 0.75, 2), 0.45), 1.2)
+    # Piso de 0,6 s (o mesmo do perfil padrão): com voz humana real, pausas de
+    # 0,45-0,6 s dentro da frase eram cortadas e o corte entrava até 57 ms na
+    # fala (eval/real, LibriVox). Com 0,6 s, o pior caso cai para 8 ms.
+    min_silence = min(max(round(p40 * 0.75, 2), 0.6), 1.2)
     padding = int(min(max(round(min_silence * 160), 120), 260))
     noise_ok = (loud - floor) >= 25.0
     return {

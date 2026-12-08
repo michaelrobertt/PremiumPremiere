@@ -23,7 +23,9 @@ jobs:
           node --check cep/PremiumPremiere/js/silence.js
           node --check cep/PremiumPremiere/js/captions.js
           node --check cep/PremiumPremiere/js/hub.js
-          node --check cep/PremiumPremiere/jsx/host.jsx
+          # Node 22 recusa a extensão .jsx; ExtendScript é ES3, então checa uma cópia .js.
+          Copy-Item cep/PremiumPremiere/jsx/host.jsx "$env:RUNNER_TEMP/host.js"
+          node --check "$env:RUNNER_TEMP/host.js"
       - name: Manifesto XML
         run: python -c "import xml.etree.ElementTree as E; E.parse('cep/PremiumPremiere/CSXS/manifest.xml'); print('manifesto ok')"
 
