@@ -1,43 +1,48 @@
-## PremiumPremiere 2.0.0 — by Nappy
+## PremiumPremiere 2.1.0 — by Nappy
 
-Primeira versão da suíte. Tudo roda na sua máquina: sem assinatura, sem API paga e sem enviar áudio para a nuvem.
+Esta versão não traz módulo novo. Ela faz o Silence Remover e as Legendas IA
+fazerem o que prometem, e mostra os números de cada afirmação.
 
-### Módulos
+### O que muda para você
 
-- **Central** — estado do Premiere e do motor local, com atalho para cada módulo.
-- **Módulo 01 — Silence Remover** — analisa a forma de onda da faixa escolhida, mostra o que vai sair e aplica ripple delete com vídeo, legendas e zooms sincronizados.
-- **Módulo 02 — Legendas IA** — transcreve a faixa com Whisper local e cria a faixa de legendas na timeline, sincronizada com o áudio.
+- **O Silence Remover funciona em sala com ruído.** Na 2.0.0, o limiar do painel
+  não decidia nada: acima de −63 dBFS de ruído de fundo, que é o comum em microfone
+  doméstico, o painel não achava corte nenhum. Agora o limiar decide e nunca chega
+  perto demais da sua voz.
+- **IA de fala (ligada por padrão).** O Silero VAD local, que já vinha com as
+  legendas, diz onde há voz. Em sala barulhenta, o painel acha 72% das pausas,
+  contra 16% sem a IA, e não corta fala nem som de jogo.
+- **Calibrar ficou mais seguro.** A calibração não encurta mais as pausas e o
+  padding em sala ruidosa, e não é mais descartada depois de cada análise.
+- **Legendas no padrão Netflix pt-BR.** Até 42 caracteres em 2 linhas,
+  17 caracteres/s, de 5/6 s a 7 s, 2 quadros entre blocos e tempos no quadro da
+  sequência. Blocos rápidos demais para ler aparecem marcados para você condensar.
+  O bug do `,1000` no `.srt` foi corrigido.
 
-### Destaques
+### Medido, não prometido
 
-- Só silêncio de verdade é cortado: qualquer som acima do limiar interrompe o corte.
-- Perfil **Padrão Nappy — A3** calibrado a partir do áudio real da sequência.
-- **Modo League of Legends** protegendo abates, torres e objetivos.
-- **Modo seguro** com o áudio removido guardado em um WAV, em faixa muda própria.
-- **Backup automático** da sequência em XML, reimportado como cópia ao lado.
-- **Desfazer no Premiere** pelo painel, além de `Ctrl+Z`.
-- Modelos de transcrição escolhidos no painel (*tiny*, *small*, *medium*), baixados uma única vez.
+| | 2.0.0 | 2.1.0 |
+| --- | --- | --- |
+| Fala cortada (voz sintética, 72 cenários) | até 24 ms | 0 ms |
+| Fala cortada (voz humana real, calibrado) | — | 8 ms (dentro da margem de 30 ms) |
+| Pausas achadas, voz a −20 dBFS, ruído −62 a −45 dBFS | 0–7% | 83–97% |
+| Violações das regras Netflix (40 transcrições de teste) | 1.658 | 2 |
+
+Método e tabelas completas: `eval/README.md` e `eval/real/README.md`.
 
 ### Arquivos
 
 | Arquivo | Para que serve |
 | --- | --- |
-| `PremiumPremiere-2.0.0.zip` | Instalação completa: extensão, motor e instalador PowerShell |
-| `PremiumPremiere-2.0.0.ccx` | Só a extensão CEP, para quem já tem o motor instalado |
+| `PremiumPremiere-2.1.0.zip` | Instalação completa: extensão, motor e instalador PowerShell |
+| `PremiumPremiere-2.1.0.ccx` | Só a extensão CEP, para quem já tem o motor instalado |
+
+### Atualizando da 2.0.0
+
+Extraia o zip por cima da pasta antiga e rode o instalador de novo. As
+bibliotecas são as mesmas, então ele só confere o ambiente e copia a extensão
+nova. Reinicie o Premiere.
 
 ### Requisitos
 
 Premiere Pro 22 ou superior (testado no 26.5.2), Windows 10/11, PowerShell 5.1+ e [uv](https://docs.astral.sh/uv/).
-
-### Instalação
-
-```powershell
-# extraia o zip em C:\PremiumPremiere e rode:
-powershell -ExecutionPolicy Bypass -File C:\PremiumPremiere\install\Instalar-PremiumPremiere.ps1
-```
-
-Depois abra o Premiere e vá em **Janela › Extensões › PremiumPremiere — Central**.
-
-### Nota sobre UXP
-
-O painel usa CEP 12 porque um painel UXP exige o UXP Developer Tool ou um `.ccx` assinado instalado pelo UPIA — os dois vêm com o Creative Cloud Desktop, que não é necessário aqui. Detalhes em [docs/limites-cep-uxp.md](https://github.com/michaelrobertt/PremiumPremiere/blob/main/docs/limites-cep-uxp.md).

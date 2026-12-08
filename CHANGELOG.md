@@ -3,7 +3,7 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [2.1.0] — 2026-12-08
 
 ### Adicionado
 
@@ -16,6 +16,13 @@ e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 - **Avaliação com voz real e com a sua própria edição** (`eval/real/`): compara
   o painel, a 2.0.0, o auto-editor e o Silero no mesmo áudio, e transforma um
   XML da sua sequência editada à mão em gabarito.
+- `eval/`: avaliação com verdade conhecida. O Silence Remover
+  é medido em fala cortada (tem que ser 0) e em recall, com WebRTC VAD como segundo
+  juiz e com rótulos do Audacity para gravações reais. As legendas passam por um
+  linter independente das regras da Netflix.
+- `tests/`: testes do núcleo com `node --test`, e CI no Ubuntu rodando tudo isso.
+- CI no Windows instala o motor como o instalador faz (`uv` + `requirements.txt`)
+  e roda `tools/smoke_engine.py` contra o motor instalado.
 
 ### Corrigido
 
@@ -39,14 +46,10 @@ e versionamento [SemVer](https://semver.org/lang/pt-BR/).
   encadeamento abaixo de 0,5 s e tempos no quadro da sequência. A troca de gírias
   roda antes da blocagem, sobre o texto que vai aparecer na tela.
 - O controle de duração das legendas ia até 10 s. O máximo agora é 7 s.
-
-### Adicionado
-
-- `eval/`: avaliação com verdade conhecida, sem features novas. O Silence Remover
-  é medido em fala cortada (tem que ser 0) e em recall, com WebRTC VAD como segundo
-  juiz e com rótulos do Audacity para gravações reais. As legendas passam por um
-  linter independente das regras da Netflix.
-- `tests/`: testes do núcleo com `node --test`, e CI no Ubuntu rodando tudo isso.
+- **O instalador falhava no Windows PowerShell 5.1** com o comando do README
+  (`Split-Path ... $PSScriptRoot` vazio no parâmetro `-Root`). Achado pelo novo
+  teste de instalação no CI.
+- O CI quebrava em `node --check host.jsx` (o Node 22 recusa a extensão `.jsx`).
 
 ## [2.0.0] — 2026-12-06
 

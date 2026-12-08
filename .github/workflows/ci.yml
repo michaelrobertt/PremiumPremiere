@@ -65,3 +65,22 @@ jobs:
           path: |
             silence.json
             captions.json
+
+  # Instala do jeito que o usuário instala (o próprio instalador) e confere
+  # que o motor sobe e responde: níveis, IA de fala, calibração e gírias.
+  install:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Instalador
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File install\Instalar-PremiumPremiere.ps1
+      - name: Extensão no lugar
+        shell: powershell
+        run: |
+          $m = Join-Path $env:APPDATA 'Adobe\CEP\extensions\PremiumPremiere\CSXS\manifest.xml'
+          if (-not (Test-Path $m)) { throw "extensão não foi copiada: $m" }
+          Select-String -Path $m -Pattern 'ExtensionBundleVersion="([\d.]+)"' | ForEach-Object { $_.Matches[0].Value }
+      - name: Motor instalado responde
+        run: engine\.venv\Scripts\python.exe tools\smoke_engine.py

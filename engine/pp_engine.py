@@ -24,7 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION = '2.0.0'
+VERSION = '2.1.0'
 BASE_DIR = Path(__file__).resolve().parent
 CACHE_DIR = BASE_DIR / 'cache'
 CACHE_DIR.mkdir(parents=True, exist_ok=True)

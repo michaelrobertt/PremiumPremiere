@@ -1,12 +1,12 @@
 #requires -version 5.1
 <#
 .SYNOPSIS
-  Gera os artefatos da release: PremiumPremiere-2.0.0.ccx e PremiumPremiere-2.0.0.zip.
+  Gera os artefatos da release: PremiumPremiere-2.1.0.ccx e PremiumPremiere-2.1.0.zip.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
 #>
 [CmdletBinding()]
-param([string]$Version = '2.0.0')
+param([string]$Version = '2.1.0')
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
