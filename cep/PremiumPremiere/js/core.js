@@ -195,56 +195,103 @@
     return { score: score * strength, leverage: leverage };
   }
 
-  function timecode(seconds, fps) {
-    var f = Number(fps) > 0 ? Math.round(Number(fps)) : 25;
-    var total = Math.max(0, Math.round(Number(seconds) * f));
-    var frames = total % f;
-    var secs = Math.floor(total / f);
-    var pad = function (n, w) {
-      var s = String(Math.floor(Math.abs(n)));
-      while (s.length < w) { s = '0' + s; }
-      return s;
-    };
-    return pad(Math.floor(secs / 3600), 2) + ':' + pad(Math.floor(secs / 60) % 60, 2) +
-      ':' + pad(secs % 60, 2) + ':' + pad(frames, 2);
-  }
-
-  function duration(seconds) {
-    var s = Math.max(0, Number(seconds) || 0);
-    if (s < 60) { return s.toFixed(2) + ' s'; }
-    var m = Math.floor(s / 60);
-    var rest = s - m * 60;
-    return m + ' min ' + rest.toFixed(0) + ' s';
-  }
-
-
   // --------------------------------------------------------------- slicing
   //
-  // ffmpeg hands back one entry per second: RMS level (`rmsDb`), peak level
-  // (`peakDb`) and the share of audio frames above the threshold
-  // (`soundRatio`, 0..1). A loud peak with no sustained frames is a click.
-  function slicePlan(duration, fps) {
-    var total = Math.max(1, Math.ceil(Number(duration) || 0));
+  // The engine hands back one RMS level (dBFS) per 20 ms window (`hz` = 50).
+  // A slice groups `sliceSeconds` of those windows (100 ms by default):
+  //   rmsDb      true RMS of the slice: mean of the windows' *power*, not of
+  //              their amplitudes (averaging amplitudes under-reads bursts);
+  //   peakDb     loudest 20 ms window inside the slice, so a click, breath
+  //              or plosive that the average hides still shows up;
+  //   soundRatio crest of the slice (peak over RMS, 0..1 over 30 dB).
+  function buildSlices(levels, hz, sliceSeconds) {
+    var rate = Number(hz) > 0 ? Number(hz) : 50;
+    var per = Math.max(1, Math.round(rate * (Number(sliceSeconds) > 0 ? Number(sliceSeconds) : 0.1)));
+    var lv = levels || [];
     var out = [];
-    for (var t = 0; t < total; t++) {
-      out.push({ index: t, start: t, end: Math.min(Number(duration) || (t + 1), t + 1) });
+    for (var i = 0; i < lv.length; i += per) {
+      var n = Math.min(per, lv.length - i);
+      var power = 0;
+      var peak = -120;
+      for (var k = 0; k < n; k++) {
+        var v = Math.max(-120, Number(lv[i + k]));
+        if (!isFinite(v)) { v = -120; }
+        power += Math.pow(10, v / 10);
+        if (v > peak) { peak = v; }
+      }
+      var rms = 10 * Math.log10(Math.max(1e-12, power / n));
+      out.push({
+        start: i / rate,
+        end: (i + n) / rate,
+        rmsDb: Number(rms.toFixed(2)),
+        peakDb: Number(peak.toFixed(2)),
+        soundRatio: clamp((peak - rms) / 30, 0, 1)
+      });
     }
-    out.fps = Number(fps) || 25;
     return out;
+  }
+
+  // How far above the threshold the loudest 20 ms window of a slice may sit
+  // before that slice counts as sound. Sensitivity 1 lets 9 dB bursts through
+  // (lenient), 10 lets nothing above the threshold through (strict).
+  function peakMargin(sens) {
+    var s = Number(sens);
+    if (!isFinite(s)) { s = 5; }
+    return 10 - clamp(s, 1, 10);
+  }
+
+  // The one rule that decides what may be cut. A slice is silence only when
+  // its RMS is at or under the threshold AND no 20 ms window in it pokes more
+  // than `peakMargin` above it. Everything else is sound and breaks a run.
+  function isSilent(slice, thresholdDb, sens, noiseDb) {
+    var floor = Number(noiseDb);
+    if (isFinite(floor) && slice.rmsDb <= floor && slice.peakDb <= floor + peakMargin(sens)) { return true; }
+    var thr = thresholdOf(thresholdDb);
+    return slice.rmsDb <= thr && slice.peakDb <= thr + peakMargin(sens);
+  }
+
+  // Loudness of the speech on the track: 95th percentile of the 20 ms
+  // levels, ignoring digital silence. Same statistic as the engine's
+  // calibration (`speechLevel`), so both agree on where speech sits.
+  function speechLevel(levels) {
+    var a = [];
+    for (var i = 0; i < (levels || []).length; i++) {
+      var v = Number(levels[i]);
+      if (isFinite(v) && v > -95) { a.push(v); }
+    }
+    if (!a.length) { return NaN; }
+    a.sort(function (x, y) { return x - y; });
+    return a[Math.min(a.length - 1, Math.floor(0.95 * (a.length - 1)))];
+  }
+
+  // No threshold may sit closer than this to the speech level. Weak
+  // consonants and word endings live 20-30 dB under the loud vowels, so a
+  // fixed -40 dBFS clipped quiet speakers (speech near -30 dBFS) in the
+  // ground-truth harness; 24 dB was the smallest margin with zero clipping.
+  var SPEECH_MARGIN_DB = 24;
+
+  function safeThreshold(thresholdDb, speechDb) {
+    var thr = thresholdOf(thresholdDb);
+    var sp = Number(speechDb);
+    return isFinite(sp) ? Math.min(thr, sp - SPEECH_MARGIN_DB) : thr;
   }
 
   function classify(slices, opts) {
     var o = opts || {};
     var noiseDb = Number(o.noiseDb);
-    if (!isFinite(noiseDb)) { noiseDb = -63; }
+    if (!isFinite(noiseDb)) { noiseDb = -90; }
     var cat = catalog(o.mode);
     var groups = prepareGroups(cat.groups, thresholdOf(o.thresholdDb));
     var ctx = { classes: cat.classes, busy: (Number(o.sens) || 5) / 10 };
     var out = [];
+    var thr = safeThreshold(o.thresholdDb, o.speechDb);
     for (var s = 0; s < (slices || []).length; s++) {
       var slice = slices[s];
       var label = 'silencio';
-      if (slice.rmsDb > noiseDb) {
+      // Up to 2.0.0 this test was `slice.rmsDb > noiseDb` with noiseDb fixed
+      // at -63 dBFS, so the threshold never decided anything and any track
+      // whose room noise sat above -63 dBFS produced no cuts at all.
+      if (!isSilent(slice, thr, o.sens, noiseDb)) {
         label = 'som';
         for (var g = 0; g < groups.length; g++) {
           if (!hasSound(slice, groups[g])) { continue; }
@@ -495,6 +542,12 @@
 
   var api = {
     parseSilences: parseSilences,
+    buildSlices: buildSlices,
+    speechLevel: speechLevel,
+    safeThreshold: safeThreshold,
+    SPEECH_MARGIN_DB: SPEECH_MARGIN_DB,
+    isSilent: isSilent,
+    peakMargin: peakMargin,
     catalogs: CATALOGS,
     catalog: catalog,
     classify: classify,

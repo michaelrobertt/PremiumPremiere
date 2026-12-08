@@ -3,6 +3,39 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Corrigido
+
+- **O limiar de silêncio não fazia efeito.** `classify` tratava como som toda
+  fatia acima de −63 dBFS fixos. Com ruído de sala acima disso, o Silence Remover
+  não achava corte nenhum, com qualquer limiar e mesmo depois de calibrar. Agora
+  o limiar decide, e um pico de 20 ms acima dele quebra o corte.
+- **Fala baixa era cortada** quando o limiar ficava perto dela. O limiar usado
+  nunca passa de 24 dB abaixo do nível da fala da faixa.
+- **A calibração encurtava demais as pausas e o padding em sala ruidosa**,
+  porque contava os silêncios da própria articulação. Agora o limiar fica em
+  piso + 6 dB, silêncios menores que 0,3 s são ignorados, o silêncio mínimo
+  fica em ≥ 0,45 s e o padding em ≥ 120 ms.
+- A análise voltava o limiar para −40 dB depois de cada execução e descartava a
+  calibração.
+- As fatias de 100 ms tiravam a média das amplitudes e não da potência, o que
+  subestimava rajadas curtas.
+- **Legendas:** `srtTime` podia escrever `00:00:01,1000`. Os blocos agora seguem
+  as regras da Netflix para pt-BR: 42 caracteres em até 2 linhas com quebra
+  equilibrada, 17 caracteres/s, de 5/6 s a 7 s, 2 quadros entre legendas,
+  encadeamento abaixo de 0,5 s e tempos no quadro da sequência. A troca de gírias
+  roda antes da blocagem, sobre o texto que vai aparecer na tela.
+- O controle de duração das legendas ia até 10 s. O máximo agora é 7 s.
+
+### Adicionado
+
+- `eval/`: avaliação com verdade conhecida, sem features novas. O Silence Remover
+  é medido em fala cortada (tem que ser 0) e em recall, com WebRTC VAD como segundo
+  juiz e com rótulos do Audacity para gravações reais. As legendas passam por um
+  linter independente das regras da Netflix.
+- `tests/`: testes do núcleo com `node --test`, e CI no Ubuntu rodando tudo isso.
+
 ## [2.0.0] — 2026-12-06
 
 Primeira versão do PremiumPremiere. O NappySilencio virou um módulo dentro de uma

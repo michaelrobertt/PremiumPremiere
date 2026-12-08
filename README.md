@@ -102,6 +102,12 @@ estejam presos à sequência andam juntos. Nada desalinha.
 3. Revise os blocos no painel (tempo, texto, quebra de linha).
 4. Clique em **Inserir no Premiere**.
 
+Os blocos seguem as regras publicadas da Netflix para pt-BR: até 42 caracteres
+por linha, 2 linhas, 17 caracteres por segundo, de 5/6 s a 7 s, pelo menos 2
+quadros entre legendas, intervalos curtos encadeados e tempos no quadro da
+sequência. Quando a fala é rápida demais para caber, o painel avisa quais blocos
+revisar em vez de reescrever o texto.
+
 O painel gera um `.srt`, importa para o projeto e cria a faixa de legendas na
 sequência via `Sequence.createCaptionTrack`, já sincronizada com o áudio.
 
@@ -114,18 +120,28 @@ sequência via `Sequence.createCaptionTrack`, já sincronizada com o áudio.
 
 ## Como o silêncio é detectado
 
-O painel pede ao motor local os níveis em dBFS da faixa escolhida, fatia o áudio
-em blocos de 100 ms e classifica cada bloco em três estados:
+O motor local mede o nível RMS em dBFS a cada 20 ms. O painel junta esses
+valores em fatias de 100 ms (média de **potência**, mais o pico de 20 ms da
+fatia) e aplica uma regra só:
 
 ```
-rmsDb <= -63 dBFS  e  soundRatio < sustain   -> silêncio
-acima do limiar, com picos                   -> som
-entre os dois                                -> ambíguo
+fatia é silêncio  <=>  rmsDb <= limiar  e  pico <= limiar + (10 − sensibilidade) dB
+limiar usado      =    min(limiar do painel, nível da fala − 24 dB)
 ```
 
-Uma sequência de blocos só vira corte quando **todos** os blocos são silêncio.
-Qualquer som no meio — respiração, tosse, teclado, música baixa — quebra a
-sequência. É a regra que evita o corte agressivo que come o fim das frases.
+Uma sequência de fatias só vira corte quando **todas** são silêncio e a sequência
+dura pelo menos o silêncio mínimo. Qualquer som no meio, como respiração, tosse,
+teclado ou música baixa, quebra a sequência. O teto de 24 dB abaixo da fala
+impede que um limiar alto demais coma o fim das palavras de quem fala baixo.
+
+**Calibrar** mede o piso de ruído e põe o limiar 6 dB acima dele. Também ignora
+silêncios menores que 0,3 s, que fazem parte da própria articulação, e não deixa
+o padding cair abaixo de 120 ms.
+
+Até a 2.0.0, o limiar não decidia nada: a fatia era silêncio só abaixo de −63 dBFS
+fixos, então numa sala com ruído acima disso o painel não achava nenhum corte.
+A medição antes e depois, com verdade conhecida, está em
+[eval/README.md](eval/README.md).
 
 ## Modo seguro, backup e desfazer
 
@@ -199,11 +215,14 @@ Sequência › Adicionar faixas e aplique de novo.
 PremiumPremiere/
 ├─ cep/PremiumPremiere/       extensão CEP (HTML, CSS, JS e host.jsx)
 │  ├─ js/core.js              detecção e plano de cortes
+│  ├─ js/captions-core.js     blocagem e tempo das legendas (regras Netflix)
 │  ├─ js/bridge.js            ponte painel <-> Premiere <-> motor local
 │  └─ jsx/host.jsx            ExtendScript: cortes, backup, faixa segura, legendas
 ├─ engine/                    motor Python local (HTTP em 127.0.0.1, token)
 ├─ install/                   instalador PowerShell
 ├─ scripts/                   build da release (.ccx e .zip)
+├─ eval/                      avaliação com verdade conhecida (silêncio e legendas)
+├─ tests/                     testes do núcleo (node --test)
 └─ docs/                      imagens e documentação técnica
 ```
 

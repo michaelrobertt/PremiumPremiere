@@ -223,10 +223,12 @@ def calibrate(levels: list[float], fps: float, duration: float) -> dict:
     floor = float(np.percentile(audible, 12))
     loud = float(np.percentile(audible, 95))
     mid = float(np.percentile(audible, 50))
-    span = max(loud - floor, 1.0)
-    threshold = floor + span * 0.30
-    # Faixa conservadora: evita cortar fala baixa ou respirar dentro do ruído.
-    threshold = min(max(round(threshold, 1), -52.0), -28.0)
+    # Limiar = piso de ruído + 6 dB, sem chegar a menos de 24 dB da fala.
+    # Até a 2.0.0 era piso + 30% da distância até a fala: com fala baixa ou
+    # sala ruidosa o limiar ficava a poucos dB das sílabas fracas e o corte
+    # entrava na fala (medido em eval/silence_eval.py).
+    threshold = min(floor + 6.0, loud - 24.0)
+    threshold = min(max(round(threshold, 1), -60.0), -28.0)
     gate = np.array(levels) > threshold
     # duracoes de silencio consecutivo
     runs = []
@@ -239,12 +241,15 @@ def calibrate(levels: list[float], fps: float, duration: float) -> dict:
             run_start = None
     if run_start is not None:
         runs.append((len(gate) - run_start) / WINDOW_HZ)
-    runs = sorted(r for r in runs if r >= 0.12)
-    p40 = float(np.percentile(runs, 40)) if runs else 0.5
-    p70 = float(np.percentile(runs, 70)) if runs else 0.8
-    min_silence = min(max(round(p40 * 0.75, 2), 0.25), 1.2)
-    padding = int(min(max(round(min_silence * 160), 60), 260))
-    noise_ok = floor < (threshold - 4)
+    # Silêncios < 0,3 s são da própria articulação (oclusivas, respiração
+    # curta: 150-250 ms na literatura de pausas), não pausas que se cortam.
+    # Contá-los puxava o silêncio mínimo para 0,25 s e o padding para 60 ms.
+    runs = sorted(r for r in runs if r >= 0.3)
+    p40 = float(np.percentile(runs, 40)) if runs else 0.6
+    p70 = float(np.percentile(runs, 70)) if runs else 0.9
+    min_silence = min(max(round(p40 * 0.75, 2), 0.45), 1.2)
+    padding = int(min(max(round(min_silence * 160), 120), 260))
+    noise_ok = (loud - floor) >= 25.0
     return {
         'ok': True,
         'name': 'Padrão Nappy — A3',

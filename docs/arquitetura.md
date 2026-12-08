@@ -22,6 +22,8 @@
 | --- | --- | --- |
 | Interface | `cep/PremiumPremiere/*.html`, `css/premium.css` | layout, estados, acessibilidade |
 | Regras | `js/core.js` | classificação das fatias, plano de cortes, mesclagem |
+| Regras de legenda | `js/captions-core.js` | blocagem, quebra de linha, tempo (regras Netflix) |
+| Avaliação | `eval/`, `tests/` | verdade conhecida, linter de SRT, testes do núcleo |
 | Ponte | `js/bridge.js` | ExtendScript, processo do motor, token, fetch |
 | Ação no Premiere | `jsx/host.jsx` | in/out, `overwriteClip`, backup XML, WAV seguro, legendas |
 | Motor | `engine/pp_engine.py` | níveis dBFS, calibração, transcrição, WAV de segurança |
@@ -31,7 +33,7 @@
 1. `bridge.js` sobe `pythonw engine/pp_engine.py` e lê o JSON de boas-vindas
    (`{ready, port, token}`).
 2. `silence.js` pede `trackClips` ao Premiere e `POST /levels` ao motor.
-3. `core.js` transforma níveis em fatias de 100 ms e decide o que é silêncio.
+3. `core.js` transforma níveis em fatias de 100 ms (`buildSlices`) e decide o que é silêncio (`isSilent`: limiar do painel, limitado a 24 dB abaixo da fala).
 4. `applyCuts` → `safeSnapshot` (guarda os clipes originais) → `backupSequence`
    (XML) → `applyCuts` (ripple delete) → `safePieces` + `/safeclip` +
    `placeSafeWav`.
