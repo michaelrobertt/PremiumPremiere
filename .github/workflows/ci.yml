@@ -18,10 +18,50 @@ jobs:
       - name: Sintaxe do painel
         run: |
           node --check cep/PremiumPremiere/js/core.js
+          node --check cep/PremiumPremiere/js/captions-core.js
           node --check cep/PremiumPremiere/js/bridge.js
           node --check cep/PremiumPremiere/js/silence.js
           node --check cep/PremiumPremiere/js/captions.js
           node --check cep/PremiumPremiere/js/hub.js
-          node --check cep/PremiumPremiere/jsx/host.jsx
+          # Node 22 recusa a extensão .jsx; ExtendScript é ES3, então checa uma cópia .js.
+          Copy-Item cep/PremiumPremiere/jsx/host.jsx "$env:RUNNER_TEMP/host.js"
+          node --check "$env:RUNNER_TEMP/host.js"
       - name: Manifesto XML
         run: python -c "import xml.etree.ElementTree as E; E.parse('cep/PremiumPremiere/CSXS/manifest.xml'); print('manifesto ok')"
+
+  # Medição com verdade conhecida (eval/README.md). Falha se algum corte
+  # pegar fala, sair do quadro, ou se uma legenda quebrar as regras da Netflix.
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: ffmpeg com flite
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -hide_banner -filters | grep -q flite
+      - name: Dependências da avaliação
+        run: pip install -r eval/requirements.txt
+      - name: Testes do núcleo
+        run: node --test tests/*.test.js
+      - name: Silence Remover contra verdade conhecida
+        run: python -I eval/silence_eval.py --check --min-recall 0.7 --json silence.json
+      # R3 (>17 caracteres/s) fica de fora: quando a fala é rápida demais, a
+      # saída é condensar o texto, decisão editorial que o painel só sinaliza.
+      - name: Legendas contra as regras da Netflix
+        run: |
+          node eval/captions_gen.js srt new
+          python -I eval/lint_srt.py srt/*.srt --json captions.json || test "$(python -c "import json;print(sum(json.load(open('captions.json'))['totals'].get(r,0) for r in ['R1','R2','R4','R5','R6','R7','R8','R9']))")" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: avaliacao
+          path: |
+            silence.json
+            captions.json

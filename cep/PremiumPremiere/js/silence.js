@@ -182,27 +182,7 @@
 
   /* ------------------------------------------------------- análise ---- */
   function buildSlices(levels, hz) {
-    const perSlice = Math.max(1, Math.round(hz / 10)); // 100 ms por fatia
-    const slices = [];
-    for (let i = 0; i < levels.length; i += perSlice) {
-      const chunk = levels.slice(i, i + perSlice);
-      if (!chunk.length) break;
-      let sum = 0, peak = -120;
-      for (let k = 0; k < chunk.length; k++) {
-        const v = Math.max(-120, chunk[k]);
-        sum += Math.pow(10, v / 20);
-        if (v > peak) peak = v;
-      }
-      const rms = 20 * Math.log10(Math.max(1e-7, sum / chunk.length));
-      slices.push({
-        start: i / hz,
-        end: (i + chunk.length) / hz,
-        rmsDb: Number(rms.toFixed(2)),
-        peakDb: Number(peak.toFixed(2)),
-        soundRatio: Math.min(1, Math.max(0, (peak - rms) / 30)),
-      });
-    }
-    return slices;
+    return NappyCore.buildSlices(levels, hz, 0.1); // 100 ms por fatia
   }
 
   async function fetchLevels(trackIndex) {
@@ -231,11 +211,17 @@
     const p = state.prefs;
     const slices = buildSlices(levels, state.hz);
     state.slices = slices;
+    const speechDb = NappyCore.speechLevel(levels);
+    const used = NappyCore.safeThreshold(p.threshold, speechDb);
+    if (used < p.threshold) {
+      log('Fala baixa (' + speechDb.toFixed(1) + ' dBFS): limiar usado ' + used.toFixed(1) +
+        ' dB em vez de ' + p.threshold + ' dB, para não cortar fim de palavra.');
+    }
     const recognition = NappyCore.classify(slices, {
       thresholdDb: p.threshold,
+      speechDb: speechDb,
       sens: p.mode === 'league' ? Math.max(1, p.sens - 2) : p.sens,
       mode: p.mode,
-      noiseDb: -63,
     });
     const plan = NappyCore.plan({
       duration: state.seq.duration,
@@ -274,8 +260,6 @@
       progress(100, 'Pronto');
       progressDone();
       renderResults(plan);
-      const p = state.prefs;
-      p.threshold = Math.round(-40);
       log('Análise concluída: ' + state.ranges.length + ' trecho(s), ' + PP.fmtDuration(plan.stats.removed) + ' removíveis.', 'ok');
     } catch (e) {
       $('#progressWrap').classList.add('hidden');

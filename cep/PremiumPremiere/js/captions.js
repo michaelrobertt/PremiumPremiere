@@ -197,58 +197,36 @@
     return String(text || '').replace(/\s+/g, ' ').trim();
   }
 
-  async function normalizeWord(word) {
-    if (!state.prefs.league) return word;
+  // Slang runs on the words, before blocking, so line breaks and reading
+  // speed are measured on the text that will actually be shown. One request:
+  // the glossary maps word by word and never inserts a newline.
+  async function normalizeWords(words) {
+    if (!state.prefs.league || !words.length) return words;
     try {
-      const res = await PP.engineFetch('/slang', { text: word, enabled: true });
-      return res.text || word;
+      const res = await PP.engineFetch('/slang', {
+        text: words.map(function (w) { return cleanText(w.text); }).join('\n'),
+        enabled: true,
+      });
+      const out = String(res.text || '').split('\n');
+      if (out.length !== words.length) return words;
+      return words.map(function (w, i) { return Object.assign({}, w, { text: out[i] }); });
     } catch (e) {
-      return word;
+      return words;
     }
   }
 
   async function buildCues(words) {
-    const maxChars = Number(state.prefs.maxChars) || 42;
-    const maxDur = Number(state.prefs.maxDur) || 6;
-    const cues = [];
-    let current = [];
-    const flush = function () {
-      if (!current.length) return;
-      const text = cleanText(current.map(function (w) { return w.t; }).join(' '));
-      if (text) {
-        cues.push({
-          start: current[0].s,
-          end: current[current.length - 1].e,
-          text: text,
-          words: current.slice(),
-        });
-      }
-      current = [];
-    };
-    for (let i = 0; i < words.length; i++) {
-      const raw = words[i];
-      const piece = { s: Number(raw.start) || 0, e: Number(raw.end) || 0, t: cleanText(raw.text) };
-      if (!piece.t) continue;
-      if (current.length) {
-        const first = current[0];
-        const last = current[current.length - 1];
-        const span = piece.e - first.s;
-        const chars = current.map(function (w) { return w.t; }).join(' ').length + piece.t.length + 1;
-        const gap = piece.s - last.e;
-        if (span > maxDur || chars > maxChars || gap > 0.9) flush();
-      }
-      current.push(piece);
-      const joined = current.map(function (w) { return w.t; }).join(' ');
-      if (/[.!?]$/.test(piece.t) && joined.length > maxChars * 0.6) flush();
+    const tidy = await normalizeWords(words);
+    const res = NappyCaptions.buildCues(tidy, {
+      maxChars: Number(state.prefs.maxChars) || 42,
+      maxDur: Math.min(7, Number(state.prefs.maxDur) || 6),
+      fps: (state.seq && state.seq.fps) || 30,
+    });
+    if (res.issues.length) {
+      log(res.issues.length + ' bloco(s) acima de 17 caracteres/s ou abaixo de 5/6 s: a fala é rápida ' +
+        'demais para o tempo disponível. Revise ou condense esses blocos.', 'err');
     }
-    flush();
-    const out = [];
-    for (let i = 0; i < cues.length; i++) {
-      let text = cues[i].text;
-      if (state.prefs.league) text = await normalizeWord(text);
-      out.push(Object.assign({}, cues[i], { text: text }));
-    }
-    return out;
+    return res.cues;
   }
 
   /* ----------------------------------------------------------- vista - */
@@ -266,6 +244,7 @@
       const text = document.createElement('div');
       text.className = 'cueText';
       text.textContent = cue.text;
+      text.style.whiteSpace = 'pre-line';
       box.appendChild(time);
       box.appendChild(text);
       list.appendChild(box);
@@ -273,20 +252,8 @@
   }
 
   /* -------------------------------------------------------- saída ---- */
-  function srtTime(sec) {
-    const s = Math.max(0, Number(sec) || 0);
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const secs = Math.floor(s % 60);
-    const ms = Math.round((s % 1) * 1000);
-    const p = function (n, w) { return String(n).padStart(w, '0'); };
-    return p(h, 2) + ':' + p(m, 2) + ':' + p(secs, 2) + ',' + p(ms, 3);
-  }
-
   function toSrt() {
-    return state.cues.map(function (cue, i) {
-      return (i + 1) + '\n' + srtTime(cue.start) + ' --> ' + srtTime(cue.end) + '\n' + cue.text + '\n';
-    }).join('\n');
+    return NappyCaptions.toSrt(state.cues);
   }
 
   function writeFile(path, contents) {
