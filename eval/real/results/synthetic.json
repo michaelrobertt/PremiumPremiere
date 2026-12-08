@@ -19,7 +19,7 @@
   "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.874,
+  "recall": 0.892,
   "removed_s": 9.24,
   "frame_aligned": true
  },
@@ -79,7 +79,7 @@
   "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.874,
+  "recall": 0.892,
   "removed_s": 9.24,
   "frame_aligned": true
  },
@@ -103,7 +103,7 @@
   "cuts": 10,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.861,
+  "recall": 0.875,
   "removed_s": 10.61,
   "frame_aligned": true
  },
@@ -160,11 +160,11 @@
   "noise_db": -62.0,
   "seed": 1,
   "detector": "core+speech/calibrated",
-  "cuts": 10,
+  "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.861,
-  "removed_s": 10.61,
+  "recall": 0.856,
+  "removed_s": 10.38,
   "frame_aligned": true
  },
  {
@@ -184,11 +184,11 @@
   "noise_db": -50.0,
   "seed": 0,
   "detector": "core/calibrated",
-  "cuts": 10,
+  "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.934,
-  "removed_s": 9.88,
+  "recall": 0.931,
+  "removed_s": 9.64,
   "frame_aligned": true
  },
  {
@@ -247,7 +247,7 @@
   "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.874,
+  "recall": 0.892,
   "removed_s": 9.24,
   "frame_aligned": true
  },
@@ -271,7 +271,7 @@
   "cuts": 10,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.893,
+  "recall": 0.908,
   "removed_s": 11.01,
   "frame_aligned": true
  },
@@ -328,11 +328,11 @@
   "noise_db": -50.0,
   "seed": 1,
   "detector": "core+speech/calibrated",
-  "cuts": 10,
+  "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.869,
-  "removed_s": 10.71,
+  "recall": 0.864,
+  "removed_s": 10.48,
   "frame_aligned": true
  },
  {
@@ -352,11 +352,11 @@
   "noise_db": -45.0,
   "seed": 0,
   "detector": "core/calibrated",
-  "cuts": 10,
+  "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.953,
-  "removed_s": 10.08,
+  "recall": 0.95,
+  "removed_s": 9.84,
   "frame_aligned": true
  },
  {
@@ -415,7 +415,7 @@
   "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.884,
+  "recall": 0.902,
   "removed_s": 9.34,
   "frame_aligned": true
  },
@@ -436,11 +436,11 @@
   "noise_db": -45.0,
   "seed": 1,
   "detector": "core/calibrated",
-  "cuts": 11,
+  "cuts": 10,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.928,
-  "removed_s": 11.44,
+  "recall": 0.925,
+  "removed_s": 11.21,
   "frame_aligned": true
  },
  {
@@ -496,11 +496,11 @@
   "noise_db": -45.0,
   "seed": 1,
   "detector": "core+speech/calibrated",
-  "cuts": 10,
+  "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.877,
-  "removed_s": 10.81,
+  "recall": 0.873,
+  "removed_s": 10.58,
   "frame_aligned": true
  },
  {
@@ -520,11 +520,11 @@
   "noise_db": -40.0,
   "seed": 0,
   "detector": "core/calibrated",
-  "cuts": 4,
+  "cuts": 3,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.347,
-  "removed_s": 3.67,
+  "recall": 0.332,
+  "removed_s": 3.44,
   "frame_aligned": true
  },
  {
@@ -580,11 +580,11 @@
   "noise_db": -40.0,
   "seed": 0,
   "detector": "core+speech/calibrated",
-  "cuts": 9,
+  "cuts": 7,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.855,
-  "removed_s": 9.04,
+  "recall": 0.818,
+  "removed_s": 8.48,
   "frame_aligned": true
  },
  {
@@ -604,11 +604,11 @@
   "noise_db": -40.0,
   "seed": 1,
   "detector": "core/calibrated",
-  "cuts": 9,
+  "cuts": 5,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.325,
-  "removed_s": 4.0,
+  "recall": 0.248,
+  "removed_s": 3.0,
   "frame_aligned": true
  },
  {
@@ -664,11 +664,11 @@
   "noise_db": -40.0,
   "seed": 1,
   "detector": "core+speech/calibrated",
-  "cuts": 10,
+  "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.852,
-  "removed_s": 10.51,
+  "recall": 0.798,
+  "removed_s": 9.68,
   "frame_aligned": true
  },
  {
@@ -688,11 +688,11 @@
   "noise_db": -62.0,
   "seed": 0,
   "detector": "core/calibrated",
-  "cuts": 10,
+  "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.925,
-  "removed_s": 9.78,
+  "recall": 0.921,
+  "removed_s": 9.54,
   "frame_aligned": true
  },
  {
@@ -751,7 +751,7 @@
   "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.865,
+  "recall": 0.882,
   "removed_s": 9.14,
   "frame_aligned": true
  },
@@ -775,7 +775,7 @@
   "cuts": 10,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.885,
+  "recall": 0.9,
   "removed_s": 10.91,
   "frame_aligned": true
  },
@@ -832,11 +832,11 @@
   "noise_db": -62.0,
   "seed": 1,
   "detector": "core+speech/calibrated",
-  "cuts": 10,
+  "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.869,
-  "removed_s": 10.71,
+  "recall": 0.864,
+  "removed_s": 10.48,
   "frame_aligned": true
  },
  {
@@ -856,11 +856,11 @@
   "noise_db": -50.0,
   "seed": 0,
   "detector": "core/calibrated",
-  "cuts": 4,
+  "cuts": 3,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.347,
-  "removed_s": 3.67,
+  "recall": 0.332,
+  "removed_s": 3.44,
   "frame_aligned": true
  },
  {
@@ -916,11 +916,11 @@
   "noise_db": -50.0,
   "seed": 0,
   "detector": "core+speech/calibrated",
-  "cuts": 9,
+  "cuts": 7,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.846,
-  "removed_s": 8.94,
+  "recall": 0.808,
+  "removed_s": 8.38,
   "frame_aligned": true
  },
  {
@@ -940,11 +940,11 @@
   "noise_db": -50.0,
   "seed": 1,
   "detector": "core/calibrated",
-  "cuts": 9,
+  "cuts": 5,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.325,
-  "removed_s": 4.0,
+  "recall": 0.248,
+  "removed_s": 3.0,
   "frame_aligned": true
  },
  {
@@ -1000,11 +1000,11 @@
   "noise_db": -50.0,
   "seed": 1,
   "detector": "core+speech/calibrated",
-  "cuts": 10,
+  "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.844,
-  "removed_s": 10.41,
+  "recall": 0.79,
+  "removed_s": 9.58,
   "frame_aligned": true
  },
  {
@@ -1084,11 +1084,11 @@
   "noise_db": -45.0,
   "seed": 0,
   "detector": "core+speech/calibrated",
-  "cuts": 8,
+  "cuts": 7,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.805,
-  "removed_s": 8.51,
+  "recall": 0.799,
+  "removed_s": 8.27,
   "frame_aligned": true
  },
  {
@@ -1168,11 +1168,11 @@
   "noise_db": -45.0,
   "seed": 1,
   "detector": "core+speech/calibrated",
-  "cuts": 10,
+  "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.844,
-  "removed_s": 10.41,
+  "recall": 0.741,
+  "removed_s": 8.98,
   "frame_aligned": true
  },
  {
@@ -1252,11 +1252,11 @@
   "noise_db": -40.0,
   "seed": 0,
   "detector": "core+speech/calibrated",
-  "cuts": 8,
+  "cuts": 7,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.786,
-  "removed_s": 8.31,
+  "recall": 0.77,
+  "removed_s": 7.97,
   "frame_aligned": true
  },
  {
@@ -1336,11 +1336,11 @@
   "noise_db": -40.0,
   "seed": 1,
   "detector": "core+speech/calibrated",
-  "cuts": 10,
+  "cuts": 9,
   "clipped_ms": 0.0,
   "vad_ms": 0.0,
-  "recall": 0.861,
-  "removed_s": 10.61,
+  "recall": 0.749,
+  "removed_s": 9.08,
   "frame_aligned": true
  }
 ]

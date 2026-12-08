@@ -21,12 +21,12 @@ segunda opinião.
 | detector | fala cortada, pior caso (real) | fala cortada, pior caso (sintético) | pausa encontrada, SNR ≥ 30 dB | pausa encontrada, SNR 10–20 dB | música cortada, pior caso |
 |---|---|---|---|---|---|
 | painel, padrão | 8,3 ms | 0 | 0,86 | 0,16 | 0 |
-| painel, calibrado | 56,9 ms | 0 | 0,83 | 0,27 | 0 |
+| painel, calibrado | 8,3 ms | 0 | 0,85 | 0,23 | 0 |
 | 2.0.0 | 0 | 0 | 0,03 | 0,00 | 0 |
 | auto-editor | 497 ms | 15 ms | (corta fala) | (corta fala) | 0 |
 | Silero sozinho | 0 | 0 | 0,94 | 0,92 | **1200 ms** |
 | **painel + IA de fala** | **0** | **0** | 0,80 | **0,72** | **0** |
-| painel + IA de fala, calibrado | 0 | 0 | 0,76 | 0,70 | 0 |
+| painel + IA de fala, calibrado | 0 | 0 | 0,80 | 0,73 | 0 |
 
 O que isso diz:
 
@@ -41,8 +41,9 @@ O que isso diz:
   todos os casos, e 72% das pausas achadas onde o painel acha 16%. Em sala
   silenciosa perde um pouco (0,80 contra 0,86), de propósito: na dúvida, não
   corta.
-- **Calibrar piora com voz real**: 57 ms de fala cortada (os 8 ms do padrão
-  ficam dentro da margem de 30 ms da verdade). Com a IA de fala ligada, zero.
+- **Calibrar cortava fala real** (57 ms, pausas de 0,45–0,6 s no meio da
+  frase). Corrigido no #1 com silêncio mínimo de 0,6 s: agora 8 ms, dentro da
+  margem de 30 ms da verdade, como o padrão. Com a IA de fala ligada, zero.
 - **auto-editor** corta até meio segundo de fala com voz a −30 dBFS: o limiar
   fixo de 4% não acompanha microfone baixo.
 
