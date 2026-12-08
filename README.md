@@ -23,6 +23,7 @@ usar naquele corte.
 - [Modo seguro, backup e desfazer](#modo-seguro-backup-e-desfazer)
 - [Desempenho](#desempenho)
 - [Por que CEP e não UXP](#por-que-cep-e-não-uxp)
+- [Como verificar](#como-verificar)
 - [Solução de problemas](#solução-de-problemas)
 - [Estrutura do projeto](#estrutura-do-projeto)
 - [Créditos](#créditos)
@@ -38,7 +39,7 @@ usar naquele corte.
 ## Download
 
 A versão mais recente fica em **[Releases](https://github.com/michaelrobertt/PremiumPremiere/releases/latest)**.
-O arquivo `PremiumPremiere-2.0.0.zip` traz a extensão, o motor e o instalador.
+O arquivo `PremiumPremiere-2.1.0.zip` traz a extensão, o motor e o instalador.
 
 ## Instalação
 
@@ -86,6 +87,7 @@ estejam presos à sequência andam juntos. Nada desalinha.
 | Junção | 0,2 s | Cuts separados por menos que isso são fundidos em um só |
 | Preservar mínimo | 0,3 s | Não deixa um pedaço de fala espremido entre dois cortes |
 | Sensibilidade | 5 | Rigor com que um som interrompe o corte |
+| IA de fala | ligada | Silero VAD local diz onde há voz; o nível só segura sons altos fora dela |
 
 ### Modos
 
@@ -138,6 +140,14 @@ impede que um limiar alto demais coma o fim das palavras de quem fala baixo.
 silêncios menores que 0,3 s, que fazem parte da própria articulação, e não deixa
 o padding cair abaixo de 120 ms.
 
+Com a **IA de fala** ligada (padrão), o motor também roda o Silero VAD, que já vem
+no faster-whisper das legendas. Uma fatia em que o modelo ouve voz nunca é cortada,
+e fora da voz só sons altos (jogo, música) seguram o corte. É isso que permite
+achar pausas em sala barulhenta, onde só o nível não consegue separar palavra baixa
+de ruído: com voz humana real a 10–20 dB do ruído, ele acha 72% das pausas contra
+16% sem a IA, sem cortar fala nem música ([eval/real/README.md](eval/real/README.md)).
+Se o motor não conseguir rodar a IA, o painel avisa e segue só com o nível.
+
 Até a 2.0.0, o limiar não decidia nada: a fatia era silêncio só abaixo de −63 dBFS
 fixos, então numa sala com ruído acima disso o painel não achava nenhum corte.
 A medição antes e depois, com verdade conhecida, está em
@@ -187,6 +197,23 @@ Limitação conhecida: o Premiere não expõe API para inserir um clipe de legen
 por script. A solução usada é `createCaptionTrack(item, 0)`, que consome o
 `.srt` importado e cria a faixa com as legendas posicionadas.
 
+## Como verificar
+
+Tudo o que o README afirma sobre corte e legenda é medido por scripts que
+qualquer pessoa roda, e o CI roda a cada push:
+
+```bash
+node --test tests/*.test.js                          # núcleo do painel
+pip install -r eval/requirements.txt
+python -I eval/silence_eval.py --check               # falha se algum corte pegar fala
+node eval/captions_gen.js /tmp/srt new && python -I eval/lint_srt.py /tmp/srt/*.srt
+engine\.venv\Scripts\python.exe tools\smoke_engine.py  # motor instalado responde
+```
+
+O teste que mais vale é com a sua gravação: marque as falas no Audacity e rode
+`python -I eval/silence_eval.py --audio sua.wav --speech-labels falas.txt`, ou use
+o XML de uma edição feita à mão como gabarito (`eval/real/`).
+
 ## Solução de problemas
 
 **O painel não aparece em Janela › Extensões.**
@@ -221,7 +248,8 @@ PremiumPremiere/
 ├─ engine/                    motor Python local (HTTP em 127.0.0.1, token)
 ├─ install/                   instalador PowerShell
 ├─ scripts/                   build da release (.ccx e .zip)
-├─ eval/                      avaliação com verdade conhecida (silêncio e legendas)
+├─ eval/                      avaliação com verdade conhecida e com voz real
+├─ tools/smoke_engine.py      teste de fumaça do motor instalado
 ├─ tests/                     testes do núcleo (node --test)
 └─ docs/                      imagens e documentação técnica
 ```

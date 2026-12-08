@@ -6,7 +6,7 @@
 .DESCRIPTION
   Tudo é local. O script:
     1. confere o uv (baixa de graça pelo winget se faltar) e cria engine\.venv;
-    2. instala as bibliotecas do motor (faster-whisper, PyAV, numpy);
+    2. instala as bibliotecas do motor (faster-whisper com Silero VAD, PyAV, numpy);
     3. copia a extensão para %APPDATA%\Adobe\CEP\extensions\PremiumPremiere;
     4. liga o PlayerDebugMode do CEP e mostra se o Premiere está aberto.
 
@@ -31,7 +31,7 @@ function Write-Ok([string]$Message) { Write-Host ('    ok  ' + $Message) -Foregr
 function Write-Warn([string]$Message) { Write-Host ('    !   ' + $Message) -ForegroundColor DarkYellow }
 
 Write-Host ''
-Write-Host '  PremiumPremiere 2.0.0  -  by Nappy' -ForegroundColor Yellow
+Write-Host '  PremiumPremiere 2.1.0  -  by Nappy' -ForegroundColor Yellow
 Write-Host '  Instalação local, sem assinatura e sem nuvem.' -ForegroundColor DarkGray
 
 # ------------------------------------------------------------------ 1. uv --

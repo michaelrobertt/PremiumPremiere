@@ -1044,7 +1044,7 @@ $._nappy = {
 // ---------------------------------------------------------------------------
 
 $._nappy = $._nappy || {};
-$._nappy.VERSION = '2.0.0';
+$._nappy.VERSION = '2.1.0';
 
 // Avalia uma expressão arbitrária no engine, para diagnóstico ao vivo.
 $._nappy.probe = function (json) {
