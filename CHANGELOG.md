@@ -5,6 +5,18 @@ e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Adicionado
+
+- **IA de fala no Silence Remover** (ligada por padrão). O motor roda o Silero
+  VAD que já vem com o faster-whisper das legendas, sem nada novo para
+  instalar, e o painel só corta onde não há voz e nenhum som alto (jogo,
+  música). Com voz real em sala barulhenta (fala 10–20 dB acima do ruído)
+  acha 72% das pausas, contra 16% só com o nível, sem cortar fala nem música
+  (`eval/real/`).
+- **Avaliação com voz real e com a sua própria edição** (`eval/real/`): compara
+  o painel, a 2.0.0, o auto-editor e o Silero no mesmo áudio, e transforma um
+  XML da sua sequência editada à mão em gabarito.
+
 ### Corrigido
 
 - **O limiar de silêncio não fazia efeito.** `classify` tratava como som toda

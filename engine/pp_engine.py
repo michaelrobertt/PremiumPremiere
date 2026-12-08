@@ -209,6 +209,24 @@ def levels_from_audio(buf, rate: int = TARGET_RATE) -> list[float]:
     return [round(float(v), 2) for v in db]
 
 
+# Silero VAD, a copia que o faster-whisper ja traz (mesmo pacote das
+# legendas): nada novo para instalar. Opcoes medidas em eval/real/compare.py.
+SPEECH_VAD = {'threshold': 0.5, 'min_speech_duration_ms': 120,
+              'min_silence_duration_ms': 150, 'speech_pad_ms': 60}
+
+
+def speech_spans(buf, rate: int = TARGET_RATE) -> list[list[float]]:
+    """Trechos com fala segundo o Silero VAD, em segundos: [[ini, fim], ...]."""
+    from faster_whisper.vad import VadOptions, get_speech_timestamps
+
+    if buf.size == 0:
+        return []
+    if rate != 16000:
+        raise ValueError('Silero VAD espera 16 kHz')
+    stamps = get_speech_timestamps(buf, VadOptions(**SPEECH_VAD))
+    return [[round(t['start'] / rate, 3), round(t['end'] / rate, 3)] for t in stamps]
+
+
 def calibrate(levels: list[float], fps: float, duration: float) -> dict:
     """Deriva um perfil de silencio a partir dos niveis reais da faixa."""
     import numpy as np
@@ -617,8 +635,15 @@ class Handler(BaseHTTPRequestHandler):
                 duration = float(data.get('duration') or 0)
                 buf, missing = build_timeline(clips, duration)
                 levels = levels_from_audio(buf)
-                self._json({'ok': True, 'hz': WINDOW_HZ, 'levels': levels,
-                            'duration': round(duration, 3), 'missing': missing[:8]})
+                out = {'ok': True, 'hz': WINDOW_HZ, 'levels': levels,
+                       'duration': round(duration, 3), 'missing': missing[:8]}
+                if data.get('speech'):
+                    try:
+                        out['speech'] = speech_spans(buf)
+                    except Exception as exc:  # noqa: BLE001
+                        log(f'IA de fala indisponivel: {exc}')
+                        out['speechError'] = str(exc)
+                self._json(out)
                 return
             if path == '/calibrate':
                 levels = data.get('levels') or []

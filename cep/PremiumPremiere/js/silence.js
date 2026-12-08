@@ -18,6 +18,7 @@
 
   const DEFAULTS = Object.assign({}, A3_PROFILE, {
     includeGaps: true,
+    speechAI: true,
     backup: true,
     safe: true,
     mode: 'general',
@@ -28,6 +29,7 @@
     prefs: Object.assign({}, DEFAULTS),
     seq: null,
     levels: null,
+    speech: null,
     hz: 50,
     slices: [],
     ranges: [],
@@ -112,6 +114,7 @@
     $('#minKeep').value = p.minKeep; $('#minKeepOut').textContent = fmtMs(p.minKeep);
     $('#sens').value = p.sens; $('#sensOut').textContent = p.sens;
     $('#includeGaps').checked = !!p.includeGaps;
+    $('#speechAI').checked = p.speechAI !== false;
     $('#backupOn').checked = !!p.backup;
     $('#safeMode').checked = !!p.safe;
     setMode(p.mode);
@@ -202,8 +205,11 @@
     state.gaps = map.gaps || [];
     if (!clips.length) throw new Error('Esta faixa não tem clipes de áudio com mídia acessível.');
     progress(18, 'Decodificando ' + clips.length + ' clipe(s)…');
-    const res = await PP.engineFetch('/levels', { clips: clips, duration: info.duration });
+    const wantSpeech = state.prefs.speechAI !== false;
+    const res = await PP.engineFetch('/levels', { clips: clips, duration: info.duration, speech: wantSpeech });
     if (res.missing && res.missing.length) log('Sem acesso a ' + res.missing.length + ' mídia(s); seguindo com o resto.', 'err');
+    state.speech = Array.isArray(res.speech) ? res.speech : null;
+    if (wantSpeech && !state.speech) log('IA de fala indisponível (' + (res.speechError || 'motor antigo') + '); usando só o nível.', 'err');
     return res.levels || [];
   }
 
@@ -217,12 +223,19 @@
       log('Fala baixa (' + speechDb.toFixed(1) + ' dBFS): limiar usado ' + used.toFixed(1) +
         ' dB em vez de ' + p.threshold + ' dB, para não cortar fim de palavra.');
     }
-    const recognition = NappyCore.classify(slices, {
+    let recognition = NappyCore.classify(slices, {
       thresholdDb: p.threshold,
       speechDb: speechDb,
       sens: p.mode === 'league' ? Math.max(1, p.sens - 2) : p.sens,
       mode: p.mode,
     });
+    if (state.speech && p.speechAI !== false) {
+      // A IA de fala decide onde há voz; o nível só segura sons altos (jogo, música).
+      recognition = NappyCore.speechGuard(recognition, state.speech, {
+        speechDb: speechDb,
+        floorDb: NappyCore.noiseFloor(levels),
+      });
+    }
     const plan = NappyCore.plan({
       duration: state.seq.duration,
       fps: state.seq.fps,
@@ -478,6 +491,7 @@
     bindRange('sens', 'sens', function (v) { return String(v); });
 
     $('#includeGaps').addEventListener('change', function (e) { state.prefs.includeGaps = e.target.checked; savePrefs(); });
+    $('#speechAI').addEventListener('change', function (e) { state.prefs.speechAI = e.target.checked; savePrefs(); });
     $('#backupOn').addEventListener('change', function (e) { state.prefs.backup = e.target.checked; savePrefs(); });
     $('#safeMode').addEventListener('change', function (e) { state.prefs.safe = e.target.checked; savePrefs(); });
 
