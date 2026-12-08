@@ -86,23 +86,23 @@ versão. Sequência a 29,97 quadros/s.
 | -20 | -70 | padrão | 0 | 0.89 | 0 | 0.97 |
 | -20 | -70 | calibrado | 0 | 0.92 | 0 | 0.91 |
 | -20 | -62 | padrão | 0 | 0.07 | 0 | 0.97 |
-| -20 | -62 | calibrado | 0 | 0.07 | 0 | 0.85 |
+| -20 | -62 | calibrado | 0 | 0.07 | 0 | 0.83 |
 | -20 | -55 | padrão | 0 | 0.00 | 0 | 0.97 |
-| -20 | -55 | calibrado | 0 | 0.00 | 0 | 0.86 |
+| -20 | -55 | calibrado | 0 | 0.00 | 0 | 0.84 |
 | -20 | -50 | padrão | 0 | 0.00 | 0 | 0.97 |
 | -20 | -50 | calibrado | 0 | 0.00 | 0 | 0.86 |
 | -20 | -45 | padrão | 0 | 0.00 | 0 | 0.95 |
-| -20 | -45 | calibrado | 0 | 0.00 | 0 | 0.91 |
+| -20 | -45 | calibrado | 0 | 0.00 | 0 | 0.87 |
 | -20 | -40 | padrão | 0 | 0.00 | 0 | 0.20 |
-| -20 | -40 | calibrado | 0 | 0.00 | 0 | 0.39 |
+| -20 | -40 | calibrado | 0 | 0.00 | 0 | 0.34 |
 | -30 | -70 | padrão | 0 | 0.91 | 0 | 0.97 |
 | -30 | -70 | calibrado | 24 | 0.91 | 0 | 0.95 |
 | -30 | -62 | padrão | 0 | 0.07 | 0 | 0.97 |
-| -30 | -62 | calibrado | 0 | 0.21 | 0 | 0.87 |
+| -30 | -62 | calibrado | 0 | 0.21 | 0 | 0.85 |
 | -30 | -55 | padrão | 0 | 0.00 | 0 | 0.95 |
-| -30 | -55 | calibrado | 0 | 0.00 | 0 | 0.91 |
+| -30 | -55 | calibrado | 0 | 0.00 | 0 | 0.87 |
 | -30 | -50 | padrão | 0 | 0.00 | 0 | 0.30 |
-| -30 | -50 | calibrado | 0 | 0.00 | 0 | 0.39 |
+| -30 | -50 | calibrado | 0 | 0.00 | 0 | 0.34 |
 | -30 | -45 | padrão | 0 | 0.00 | 0 | 0.00 |
 | -30 | -45 | calibrado | 0 | 0.00 | 0 | 0.00 |
 | -30 | -40 | padrão | 0 | 0.00 | 0 | 0.00 |
@@ -121,6 +121,12 @@ Leitura honesta:
   detector agora recua e corta pouco ou nada. É de propósito: sem margem, cortar
   é arriscar a fala. A calibração avisa (`confident: false`) quando
   fala − piso < 25 dB.
+- **Voz humana real.** Em fala do LibriVox (`eval/real/`, outra bateria deste
+  projeto), a calibração com silêncio mínimo de 0,45 s cortava até 57 ms de
+  fala: pausas reais de 0,45–0,6 s dentro da frase. O piso do silêncio mínimo
+  calibrado agora é 0,6 s, igual ao do perfil padrão, e o pior caso caiu para
+  8 ms, dentro da margem de 30 ms daquela verdade. O corpus sintético não
+  pegava isso; a voz real pegou.
 - A margem de 24 dB entre a fala e o limiar foi a menor que deu zero corte de
   fala nesta bateria. Foi ajustada em voz sintética em inglês; confirme na sua
   gravação rotulada antes de confiar nela em português.

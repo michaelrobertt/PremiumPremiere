@@ -16,7 +16,7 @@ e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 - **A calibração encurtava demais as pausas e o padding em sala ruidosa**,
   porque contava os silêncios da própria articulação. Agora o limiar fica em
   piso + 6 dB, silêncios menores que 0,3 s são ignorados, o silêncio mínimo
-  fica em ≥ 0,45 s e o padding em ≥ 120 ms.
+  fica em ≥ 0,6 s e o padding em ≥ 120 ms.
 - A análise voltava o limiar para −40 dB depois de cada execução e descartava a
   calibração.
 - As fatias de 100 ms tiravam a média das amplitudes e não da potência, o que
