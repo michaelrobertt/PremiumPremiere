@@ -15,12 +15,20 @@
 #>
 [CmdletBinding()]
 param(
-  [string]$Root = (Split-Path -Parent $PSScriptRoot),
+  [string]$Root = '',
   [string]$PythonVersion = '3.12',
   [switch]$SkipEngine
 )
 
 $ErrorActionPreference = 'Stop'
+
+# No Windows PowerShell 5.1, $PSScriptRoot chega vazio no valor padrão de um
+# parâmetro quando o script roda com -File: a pasta é resolvida aqui dentro.
+if (-not $Root) {
+  $here = $PSScriptRoot
+  if (-not $here) { $here = Split-Path -Parent $MyInvocation.MyCommand.Path }
+  $Root = Split-Path -Parent $here
+}
 $ProgressPreference = 'SilentlyContinue'
 
 function Write-Step([string]$Message) {

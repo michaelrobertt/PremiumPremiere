@@ -46,6 +46,9 @@ e versionamento [SemVer](https://semver.org/lang/pt-BR/).
   encadeamento abaixo de 0,5 s e tempos no quadro da sequência. A troca de gírias
   roda antes da blocagem, sobre o texto que vai aparecer na tela.
 - O controle de duração das legendas ia até 10 s. O máximo agora é 7 s.
+- **O instalador falhava no Windows PowerShell 5.1** com o comando do README
+  (`Split-Path ... $PSScriptRoot` vazio no parâmetro `-Root`). Achado pelo novo
+  teste de instalação no CI.
 - O CI quebrava em `node --check host.jsx` (o Node 22 recusa a extensão `.jsx`).
 
 ## [2.0.0] — 2026-12-06
